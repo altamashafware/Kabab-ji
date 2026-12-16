@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kababji | Billing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar / bottom navigation -->
+  <aside class="side">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#d6451d"/>
+        <path d="M8 32 L32 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="12.2" y="21.8" width="6" height="6" rx="1.5" transform="rotate(-45 15.2 24.8)" fill="#ffd27a"/>
+        <rect x="17" y="17" width="6" height="6" rx="1.5" transform="rotate(-45 20 20)" fill="#ffffff"/>
+        <rect x="21.8" y="12.2" width="6" height="6" rx="1.5" transform="rotate(-45 24.8 15.2)" fill="#ffb15c"/>
+      </svg>
+      <div class="brand-text">
+        <strong id="brandName">Kababji</strong>
+        <span id="brandTag">Grill &amp; Hotel</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+        <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span>
+      </button>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Main">
+      <button class="nav-btn" data-view="billing" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
+        <span>New bill</span>
+      </button>
+      <button class="nav-btn" data-view="bills">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+        <span>Bills</span>
+      </button>
+      <button class="nav-btn" data-view="history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <span>History</span>
+      </button>
+      <button class="nav-btn" data-view="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10"/><path d="M17 21V3c-2.5 1.5-4 4.5-4 8h4"/></svg>
+        <span>Menu &amp; Setup</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <button class="cloud-row" id="cloudStatus" type="button" title="Cloud settings">
+        <span class="dot" id="cloudDot"></span><span id="cloudText">Cloud off</span>
+      </button>
+      <div class="foot-row"><span>Sales today</span><strong id="footToday">₹0</strong></div>
+      <div class="foot-row"><span>Bills today</span><strong id="footBills">0</strong></div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ================= NEW BILL ================= -->
+    <section class="view" id="view-billing">
+      <header class="page-head">
+        <div>
+          <h1>New bill</h1>
+          <p>Tap a dish to add it. Quantities and totals update as you go.</p>
+        </div>
+      </header>
+
+      <div class="billing">
+        <div class="menu-col">
+          <div class="menu-tools">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <input id="menuSearch" type="search" placeholder="Search dishes" autocomplete="off" aria-label="Search dishes">
+            </label>
+            <div class="chips" id="catChips" aria-label="Categories"></div>
+          </div>
+          <div class="dish-grid" id="dishGrid"></div>
+        </div>
+
+        <aside class="bill-panel" id="billPanel" aria-label="Current bill">
+          <div class="bill-top">
+            <div class="bill-head">
+              <div>
+                <span class="eyebrow">Bill no.</span>
+                <h2 id="billNo">#1001</h2>
+              </div>
+              <div class="seg" id="typeSeg" role="group" aria-label="Order type">
+                <button type="button" data-type="dine" aria-pressed="true">Dine-in</button>
+                <button type="button" data-type="take" aria-pressed="false">Takeaway</button>
+                <button type="button" data-type="deliv" aria-pressed="false">Delivery</button>
+              </div>
+            </div>
+
+            <div class="fields">
+              <label class="field wide">Customer name
+                <input id="custName" list="custList" placeholder="Walk-in customer" autocomplete="off">
+              </label>
+              <label class="field" id="phoneField">Phone
+                <input id="custPhone" inputmode="tel" placeholder="Optional" autocomplete="off">
+              </label>
+              <label class="field" id="tableField">Table no.
+                <input id="tableNo" placeholder="e.g. 4" autocomplete="off">
+              </label>
+            </div>
+          </div>
+
+          <div class="cart" id="cartList"></div>
+
+          <div class="bill-foot">
+            <div class="seg wide" id="modeSeg" role="group" aria-label="Payment mode">
+              <button type="button" data-mode="cash" aria-pressed="true">Cash</button>
+              <button type="button" data-mode="upi" aria-pressed="false">UPI</button>
+            </div>
+            <div class="two">
+              <label class="field">Discount
+                <span class="inline">
+                  <input id="discVal" type="number" min="0" step="any" placeholder="0">
+                  <select id="discType" aria-label="Discount type">
+                    <option value="flat">₹</option>
+                    <option value="pct">%</option>
+                  </select>
+                </span>
+              </label>
+              <label class="field">Received now (₹)
+                <input id="received" type="number" min="0" step="any">
+              </label>
+            </div>
+
+            <div class="totals" id="totals"></div>
+            <p class="note" id="dueNote" hidden></p>
+            <div class="bill-actions">
+              <button class="btn ghost" id="btnClear" type="button">Clear</button>
+              <button class="btn" id="btnSave" type="button">Save only</button>
+              <button class="btn primary" id="btnSavePrint" type="button">Save &amp; print</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= BILLS ================= -->
+    <section class="view" id="view-bills" hidden>
+      <header class="page-head">
+        <div>
+          <h1>Bills</h1>
+          <p>Every saved bill. View, reprint, reorder or delete.</p>
+        </div>
+        <div class="head-tools">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="billSearch" type="search" placeholder="Bill no. or customer" autocomplete="off" aria-label="Search bills">
+          </label>
+          <select id="billRange" aria-label="Date range">
+            <option value="today">Today</option>
+            <option value="week">Last 7 days</option>
+            <option value="month">This month</option>
+            <option value="all">All time</option>
+          </select>
+        </div>
+      </header>
+      <div class="band" id="billBand"></div>
+      <div class="table-wrap">
+        <table class="wide-table">
+          <thead>
+            <tr>
+              <th>Bill</th><th>Date</th><th>Customer</th><th class="num">Items</th>
+              <th class="num">Total</th><th>Status</th><th>Mode</th><th class="num">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="billRows"></tbody>
+        </table>
+        <div class="empty" id="billEmpty" hidden></div>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section class="view" id="view-history" hidden>
+      <header class="page-head">
+        <div>
+          <h1>History</h1>
+          <p>Everything that happened, newest first: bills, menu updates and setup changes.</p>
+        </div>
+        <div class="head-tools">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="histSearch" type="search" placeholder="Search history" autocomplete="off" aria-label="Search history">
+          </label>
+          <select id="histKind" aria-label="Type of activity">
+            <option value="all">All activity</option>
+            <option value="bills">Bills</option>
+            <option value="changes">Changes</option>
+          </select>
+          <select id="histRange" aria-label="Date range">
+            <option value="today">Today</option>
+            <option value="week" selected>Last 7 days</option>
+            <option value="month">This month</option>
+            <option value="all">All time</option>
+          </select>
+        </div>
+      </header>
+      <div class="band" id="histBand"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>When</th><th>Activity</th><th>Details</th><th class="num">Amount</th><th class="num"></th></tr></thead>
+          <tbody id="histRows"></tbody>
+        </table>
+        <div class="empty" id="histEmpty" hidden></div>
+      </div>
+    </section>
+
+    <!-- ================= MENU & SETUP ================= -->
+    <section class="view" id="view-menu" hidden>
+      <header class="page-head">
+        <div>
+          <h1>Menu &amp; Setup</h1>
+          <p>Edit dishes and prices, set your shop details, connect the cloud database and back up your data.</p>
+        </div>
+      </header>
+
+      <div class="setup">
+        <div class="panel">
+          <h3>Dishes</h3>
+          <form id="itemForm" class="item-form" novalidate>
+            <label class="field">Dish name
+              <input id="itemName" placeholder="e.g. Reshmi Kebab" autocomplete="off">
+            </label>
+            <label class="field">Category
+              <input id="itemCat" list="catList" placeholder="e.g. Kebabs" autocomplete="off">
+            </label>
+            <label class="field">Price (₹)
+              <input id="itemPrice" type="number" min="0" step="any" placeholder="0">
+            </label>
+            <label class="field">Type
+              <select id="itemVeg">
+                <option value="1">Veg</option>
+                <option value="0">Non-veg</option>
+              </select>
+            </label>
+            <div class="item-btns">
+              <button class="btn primary" id="itemSubmit" type="submit">Add dish</button>
+              <button class="btn" id="itemCancel" type="button" hidden>Cancel</button>
+            </div>
+          </form>
+          <label class="search wide-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="adminSearch" type="search" placeholder="Search the menu" autocomplete="off" aria-label="Search the menu">
+          </label>
+          <div class="table-wrap flat">
+            <table>
+              <thead><tr><th>Dish</th><th>Category</th><th class="num">Price</th><th class="num">Actions</th></tr></thead>
+              <tbody id="adminRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel" id="cloudPanel">
+            <h3>Cloud database <span class="badge cloud-badge" id="cloudBadge">Cloud off</span></h3>
+            <p class="muted" id="cloudMsg"></p>
+
+            <details class="guide">
+              <summary>How to set it up (free, about 10 minutes)</summary>
+              <ol>
+                <li>Open <b>console.firebase.google.com</b>, sign in with Google and choose <b>Add project</b>.</li>
+                <li>In the project, open <b>Build → Authentication → Get started</b>, then turn on <b>Email/Password</b>.</li>
+                <li>Open <b>Build → Firestore Database → Create database</b>. Pick any location and choose <b>production mode</b>.</li>
+                <li>In Firestore, open the <b>Rules</b> tab, paste the rules below and press <b>Publish</b>.</li>
+                <li>Open <b>Project settings (gear icon) → Your apps → Web (&lt;/&gt;)</b>, register an app and copy the <b>firebaseConfig</b> block.</li>
+                <li>Paste it below, type an email and password, and press <b>Create account</b>. Use <b>Sign in</b> on your other devices.</li>
+              </ol>
+              <pre id="rulesText">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /shops/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid;
+    }
+  }
+}</pre>
+              <button class="btn sm" id="btnCopyRules" type="button">Copy rules</button>
+              <p class="muted small">Cloud sign-in needs the site to open from a web address, not from a file on your disk. Drag the folder onto <b>app.netlify.com/drop</b> for a free link, or run <code>python -m http.server</code> inside the folder and open <code>http://localhost:8000</code>.</p>
+            </details>
+
+            <form id="cloudForm" class="cloud-form" novalidate>
+              <label class="field">Firebase config
+                <textarea id="cloudCfg" rows="5" spellcheck="false" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  appId: &quot;...&quot;&#10;};"></textarea>
+              </label>
+              <div class="two">
+                <label class="field">Email <input id="cloudEmail" type="email" autocomplete="username"></label>
+                <label class="field">Password <input id="cloudPass" type="password" autocomplete="current-password"></label>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" id="cloudSignIn" type="button">Sign in</button>
+                <button class="btn" id="cloudSignUp" type="button">Create account</button>
+              </div>
+            </form>
+
+            <div id="cloudConnected" hidden>
+              <p class="signed-in">Signed in as <b id="cloudWho"></b></p>
+              <div class="btn-row">
+                <button class="btn" id="cloudSyncNow" type="button">Sync now</button>
+                <button class="btn" id="cloudSignOut" type="button">Sign out</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Shop details</h3>
+            <form id="settingsForm" class="settings-form" novalidate>
+              <label class="field">Name <input id="setName" autocomplete="off"></label>
+              <label class="field">Tagline <input id="setTag" autocomplete="off"></label>
+              <label class="field">Address <input id="setAddr" autocomplete="off"></label>
+              <div class="two">
+                <label class="field">Phone <input id="setPhone" autocomplete="off"></label>
+                <label class="field">GST % <input id="setGst" type="number" min="0" max="28" step="any"></label>
+              </div>
+              <label class="field">GSTIN <input id="setGstin" autocomplete="off" placeholder="Optional"></label>
+              <button class="btn primary" type="submit">Save details</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Your data</h3>
+            <p class="muted">A copy is always kept in this browser. Download a file backup now and then.</p>
+            <div class="btn-col">
+              <button class="btn" id="btnExport" type="button">Download backup</button>
+              <button class="btn" id="btnImport" type="button">Restore from backup</button>
+              <input type="file" id="fileImport" accept="application/json,.json" hidden>
+              <button class="btn" id="btnSample" type="button">Load sample bills</button>
+              <button class="btn danger-ghost" id="btnReset" type="button">Erase everything</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Mobile shortcut to the bill panel -->
+<button class="cart-fab" id="cartFab" type="button" hidden></button>
+
+<datalist id="custList"></datalist>
+<datalist id="catList"></datalist>
+
+<dialog id="dlg"></dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Filled with a bill just before printing -->
+<div id="print-area"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
